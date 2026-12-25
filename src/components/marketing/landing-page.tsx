@@ -268,60 +268,19 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Clean representative product mockup */}
-            <div className="rounded-2xl border border-border bg-background p-4 sm:p-6 shadow-lg space-y-4">
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="h-9 w-9 rounded-xl bg-primary text-white flex items-center justify-center">
-                    <CalendarCheck2 className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-extrabold">لوحة مواعيد المنشأة</div>
-                    <div className="text-[11px] text-muted-foreground" dir="ltr">
-                      mawid.com/your-clinic
-                    </div>
-                  </div>
-                </div>
-                <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold">
-                  نشط
-                </span>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2.5 text-center">
-                <div className="rounded-xl border border-border bg-white p-3">
-                  <div className="text-[11px] text-muted-foreground">اليوم</div>
-                  <div className="text-lg font-extrabold text-foreground">المواعيد</div>
-                </div>
-                <div className="rounded-xl border border-border bg-white p-3">
-                  <div className="text-[11px] text-muted-foreground">تذكير تلقائي</div>
-                  <div className="text-lg font-extrabold text-primary">واتساب</div>
-                </div>
-                <div className="rounded-xl border border-border bg-white p-3">
-                  <div className="text-[11px] text-muted-foreground">التعارض</div>
-                  <div className="text-lg font-extrabold text-secondary">محمي</div>
-                </div>
-              </div>
-
-              <div className="space-y-2 text-xs">
-                {[
-                  { time: "10:00", title: "استشارة / خدمة أولى", badge: "مؤكد" },
-                  { time: "11:30", title: "موعد مجدول للعميل", badge: "قيد الانتظار" },
-                ].map((row) => (
-                  <div
-                    key={row.time}
-                    className="flex items-center justify-between rounded-xl border border-border bg-white px-3.5 py-2.5"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono font-bold text-primary" dir="ltr">
-                        {row.time}
-                      </span>
-                      <span className="font-semibold">{row.title}</span>
-                    </div>
-                    <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                      {row.badge}
-                    </span>
-                  </div>
-                ))}
+            {/* Hero showcase visual */}
+            <div className="relative mx-auto w-full max-w-2xl">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-emerald-700/20 via-teal-500/10 to-emerald-300/20 blur-2xl"
+              />
+              <div className="relative overflow-hidden rounded-3xl border border-emerald-950/10 bg-emerald-950/5 shadow-2xl shadow-emerald-950/20 transition-transform duration-500 hover:scale-[1.01]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/mawid-hero-preview.jpg"
+                  alt="معاينة لوحة موعد وتطبيق حجز العملاء"
+                  className="w-full h-auto block object-cover"
+                />
               </div>
             </div>
           </div>
