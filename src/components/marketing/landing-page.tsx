@@ -161,7 +161,7 @@ export function LandingPage() {
   const [selectedPlan, setSelectedPlan] = React.useState<"free" | "growth" | "unlimited">("growth");
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
       {/* Navbar */}
       <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-2.5">
@@ -271,7 +271,7 @@ export function LandingPage() {
             {/* Native vector-sharp Hero Showcase */}
             <div className="relative mx-auto w-full max-w-[640px]">
               {/* Ambient emerald studio canvas */}
-              <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#064e44] via-[#0d6e60] to-[#348a7a] p-5 sm:p-8 shadow-2xl shadow-emerald-950/25">
+              <div className="relative overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] bg-gradient-to-br from-[#064e44] via-[#0d6e60] to-[#348a7a] p-3.5 pt-4 pb-5 sm:p-8 shadow-2xl shadow-emerald-950/25">
                 {/* Soft radial highlights */}
                 <div
                   aria-hidden="true"
@@ -283,72 +283,96 @@ export function LandingPage() {
                 />
 
                 {/* Top floating WhatsApp pill */}
-                <div className="relative z-20 flex justify-center mb-5 sm:mb-6">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-xs px-4 py-1.5 text-[11px] sm:text-xs font-bold text-[#064e44] shadow-lg shadow-emerald-950/20 ring-1 ring-white/60">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                      <MessageCircle className="h-3 w-3" />
+                <div className="relative z-20 flex justify-start sm:justify-center mb-3 sm:mb-6 ps-1 sm:ps-0">
+                  <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-white/95 backdrop-blur-xs px-3 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-xs font-bold text-[#064e44] shadow-lg shadow-emerald-950/20 ring-1 ring-white/60">
+                    <span className="flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                      <MessageCircle className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                     </span>
                     <span>تذكير واتساب قبل 24 ساعة</span>
                   </div>
                 </div>
 
-                {/* Main composition */}
-                <div className="relative z-10 flex flex-col sm:block sm:pb-6">
+                {/* Main composition (overlapping on BOTH mobile & desktop) */}
+                <div className="relative z-10 pb-14 sm:pb-6">
                   {/* Dashboard card */}
-                  <div className="relative rounded-2xl bg-white p-4 sm:p-5 shadow-2xl shadow-emerald-950/25 ring-1 ring-black/5 sm:ms-20 sm:transform sm:rotate-[1.5deg]">
+                  <div className="relative rounded-2xl bg-white p-3 sm:p-5 shadow-2xl shadow-emerald-950/25 ring-1 ring-black/5 ms-6 -me-1 sm:ms-20 sm:me-0 transform rotate-[1.5deg]">
                     {/* Card header */}
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B4F45] text-white shadow-sm shrink-0">
-                          <CalendarCheck2 className="h-5 w-5" />
+                    <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
+                      <div className="flex items-center gap-2">
+                        <div className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-[#0B4F45] text-white shadow-sm shrink-0">
+                          <CalendarCheck2 className="h-4 w-4 sm:h-5 sm:w-5" />
                         </div>
                         <div>
-                          <div className="text-sm sm:text-[15px] font-extrabold text-[#083831] leading-tight">
+                          <div className="text-xs sm:text-[15px] font-extrabold text-[#083831] leading-tight">
                             لوحة موعد
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[9px] sm:text-[11px] text-slate-500">
                             عيادة النور لطب الأسنان
                           </div>
                         </div>
                       </div>
-                      <span className="rounded-full bg-[#e8f5f2] px-3 py-1 text-[10px] sm:text-[11px] font-bold text-[#0B4F45]">
+                      <span className="rounded-full bg-[#e8f5f2] px-2 sm:px-3 py-0.5 sm:py-1 text-[9px] sm:text-[11px] font-bold text-[#0B4F45] shrink-0">
                         حجوزات اليوم
                       </span>
                     </div>
 
                     {/* 3 KPI tiles */}
-                    <div className="grid grid-cols-3 gap-2 sm:gap-2.5 mb-5">
-                      <div className="rounded-xl border border-slate-100 bg-[#f6fbfa] p-2.5 sm:p-3 text-center">
-                        <div className="text-[10px] text-slate-500 mb-0.5">
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 mb-3 sm:mb-5">
+                      <div className="rounded-xl border border-slate-100 bg-[#f6fbfa] p-2 sm:p-3 text-center">
+                        <div className="text-[8px] sm:text-[10px] text-slate-500 mb-0.5">
                           إيرادات اليوم
                         </div>
-                        <div className="text-sm sm:text-lg font-black text-[#083831] tabular-nums">
+                        <div className="text-[11px] sm:text-lg font-black text-[#083831] tabular-nums whitespace-nowrap">
                           4,150{" "}
-                          <span className="text-[10px] font-bold text-slate-500">
+                          <span className="text-[8px] sm:text-[10px] font-bold text-slate-500">
                             ج.م
                           </span>
                         </div>
                       </div>
-                      <div className="rounded-xl border border-slate-100 bg-[#f6fbfa] p-2.5 sm:p-3 text-center">
-                        <div className="text-[10px] text-slate-500 mb-0.5">
+                      <div className="rounded-xl border border-slate-100 bg-[#f6fbfa] p-2 sm:p-3 text-center">
+                        <div className="text-[8px] sm:text-[10px] text-slate-500 mb-0.5">
                           حجوزات اليوم
                         </div>
-                        <div className="text-sm sm:text-lg font-black text-[#083831] tabular-nums">
+                        <div className="text-xs sm:text-lg font-black text-[#083831] tabular-nums">
                           14
                         </div>
                       </div>
-                      <div className="rounded-xl border border-slate-100 bg-[#f6fbfa] p-2.5 sm:p-3 text-center">
-                        <div className="text-[10px] text-slate-500 mb-0.5">
+                      <div className="rounded-xl border border-slate-100 bg-[#f6fbfa] p-2 sm:p-3 text-center">
+                        <div className="text-[8px] sm:text-[10px] text-slate-500 mb-0.5">
                           نسبة الحضور
                         </div>
-                        <div className="text-sm sm:text-lg font-black text-[#0B4F45] tabular-nums">
+                        <div className="text-xs sm:text-lg font-black text-[#0B4F45] tabular-nums">
                           96%
                         </div>
                       </div>
                     </div>
 
-                    {/* Crisp weekly bar chart */}
-                    <div className="grid grid-cols-6 gap-2 items-end h-24 pt-2">
+                    {/* Mobile: crisp upcoming appointment rows */}
+                    <div className="space-y-1.5 sm:hidden pb-2">
+                      {[
+                        { time: "10:00", title: "تنظيف الأسنان" },
+                        { time: "11:30", title: "حشوة تجميلية" },
+                        { time: "12:15", title: "متابعة تقويم" },
+                      ].map((apt) => (
+                        <div
+                          key={apt.time}
+                          className="flex items-center gap-2 rounded-lg border border-slate-100 bg-[#f8fcfa] px-2.5 py-1.5 text-[10px]"
+                        >
+                          <span
+                            className="font-mono font-bold text-[#0B4F45] tabular-nums"
+                            dir="ltr"
+                          >
+                            {apt.time}
+                          </span>
+                          <span className="font-semibold text-[#083831] truncate">
+                            {apt.title}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Desktop: crisp weekly bar chart */}
+                    <div className="hidden sm:grid grid-cols-6 gap-2 items-end h-24 pt-2">
                       {[
                         { day: "السبت", h: "42%", active: false },
                         { day: "الأحد", h: "64%", active: false },
@@ -370,7 +394,7 @@ export function LandingPage() {
                             style={{ height: bar.h }}
                           />
                           <span
-                            className={`text-[9px] sm:text-[10px] ${
+                            className={`text-[10px] ${
                               bar.active
                                 ? "font-extrabold text-[#0B4F45]"
                                 : "font-medium text-slate-500"
@@ -383,65 +407,70 @@ export function LandingPage() {
                     </div>
                   </div>
 
-                  {/* Overlapping mobile booking card */}
-                  <div className="relative z-20 mt-4 sm:mt-0 sm:absolute sm:bottom-0 sm:end-0 sm:w-[190px] w-full max-w-[230px] mx-auto rounded-[1.5rem] bg-white p-2 shadow-2xl shadow-emerald-950/35 ring-1 ring-black/5 sm:transform sm:-rotate-[3deg]">
-                    <div className="overflow-hidden rounded-[1.15rem] border border-slate-100">
-                      <div className="bg-gradient-to-br from-[#0B4F45] to-[#0f6b5d] px-3.5 py-3 text-white">
-                        <div className="text-[10px] text-emerald-200 font-semibold">
+                  {/* Overlapping mobile booking card (stays overlapping on mobile too!) */}
+                  <div className="absolute z-20 bottom-0 end-0 w-[138px] sm:w-[190px] rounded-[1.2rem] sm:rounded-[1.5rem] bg-white p-1.5 sm:p-2 shadow-2xl shadow-emerald-950/35 ring-1 ring-black/5 transform -rotate-[3deg]">
+                    <div className="overflow-hidden rounded-[0.95rem] sm:rounded-[1.15rem] border border-slate-100">
+                      <div className="bg-gradient-to-br from-[#0B4F45] to-[#0f6b5d] px-2.5 py-2 sm:px-3.5 sm:py-3 text-white">
+                        <div className="text-[8px] sm:text-[10px] text-emerald-200 font-semibold">
                           موعد
                         </div>
-                        <div className="text-xs font-extrabold leading-snug mt-0.5">
+                        <div className="text-[10px] sm:text-xs font-extrabold leading-snug mt-0.5">
                           عيادة النور لطب الأسنان
                         </div>
                       </div>
-                      <div className="p-3 space-y-2.5 bg-white">
-                        <div className="space-y-1.5">
-                          <div className="text-[10px] font-bold text-slate-500">
+                      <div className="p-2 sm:p-3 space-y-1.5 sm:space-y-2.5 bg-white">
+                        <div className="space-y-1 sm:space-y-1.5">
+                          <div className="text-[8px] sm:text-[10px] font-bold text-slate-500">
                             اختر الخدمة
                           </div>
-                          <div className="flex items-center justify-between rounded-lg border border-[#0B4F45] bg-[#f1faf8] px-2 py-1.5 text-[10px]">
-                            <span className="font-bold text-[#083831]">
+                          <div className="flex items-center justify-between gap-1 rounded-md sm:rounded-lg border border-[#0B4F45] bg-[#f1faf8] px-1.5 py-1 sm:px-2 sm:py-1.5 text-[8px] sm:text-[10px]">
+                            <span className="font-bold text-[#083831] truncate">
                               تنظيف الأسنان
                             </span>
-                            <span className="font-bold text-[#0B4F45]">300 ج.م</span>
+                            <span className="font-bold text-[#0B4F45] whitespace-nowrap">
+                              300 ج.م
+                            </span>
                           </div>
-                          <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[10px]">
-                            <span className="font-semibold text-slate-700">
+                          <div className="flex items-center justify-between gap-1 rounded-md sm:rounded-lg border border-slate-200 bg-white px-1.5 py-1 sm:px-2 sm:py-1.5 text-[8px] sm:text-[10px]">
+                            <span className="font-semibold text-slate-700 truncate">
                               حشوة تجميلية
                             </span>
-                            <span className="font-semibold text-slate-500">
+                            <span className="font-semibold text-slate-500 whitespace-nowrap">
                               450 ج.م
                             </span>
                           </div>
                         </div>
 
                         <div className="space-y-1">
-                          <div className="text-[10px] font-bold text-slate-500">
+                          <div className="text-[8px] sm:text-[10px] font-bold text-slate-500">
                             اختر الوقت
                           </div>
-                          <div className="grid grid-cols-3 gap-1 text-[10px] font-bold tabular-nums" dir="ltr">
-                            <span className="rounded-md bg-[#0B4F45] py-1 text-center text-white">
+                          <div
+                            className="grid grid-cols-3 gap-0.5 sm:gap-1 text-[8px] sm:text-[10px] font-bold tabular-nums"
+                            dir="ltr"
+                          >
+                            <span className="rounded bg-[#0B4F45] py-0.5 sm:py-1 text-center text-white">
                               10:00
                             </span>
-                            <span className="rounded-md bg-slate-100 py-1 text-center text-slate-600">
+                            <span className="rounded bg-slate-100 py-0.5 sm:py-1 text-center text-slate-600">
                               11:30
                             </span>
-                            <span className="rounded-md bg-slate-100 py-1 text-center text-slate-600">
+                            <span className="rounded bg-slate-100 py-0.5 sm:py-1 text-center text-slate-600">
                               12:15
                             </span>
                           </div>
                         </div>
 
-                        <div className="rounded-lg bg-[#0B4F45] py-1.5 text-center text-[11px] font-bold text-white shadow-sm">
+                        <div className="rounded-md sm:rounded-lg bg-[#0B4F45] py-1 sm:py-1.5 text-center text-[9px] sm:text-[11px] font-bold text-white shadow-sm">
                           تأكيد الحجز
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Floating confirmation pill */}
-                  <div className="hidden sm:inline-flex items-center gap-1.5 absolute z-30 bottom-14 end-[202px] rounded-full bg-white px-3.5 py-1.5 text-[11px] font-bold text-[#083831] shadow-lg shadow-emerald-950/20 ring-1 ring-emerald-100">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                  {/* Floating confirmation pill (visible on mobile AND desktop!) */}
+                  <div className="inline-flex items-center gap-1.5 absolute z-30 bottom-1.5 start-1 sm:bottom-14 sm:start-auto sm:end-[202px] rounded-full bg-white px-3 py-1 sm:px-3.5 sm:py-1.5 text-[10px] sm:text-[11px] font-bold text-[#083831] shadow-lg shadow-emerald-950/20 ring-1 ring-emerald-100">
+                    <CheckCircle2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-emerald-600" />
                     <span>تم تأكيد الحجز</span>
                   </div>
                 </div>

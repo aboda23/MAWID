@@ -91,7 +91,7 @@ export function AdminHeader({
       </div>
 
       {/* Mobile nav */}
-      <div className="flex sm:hidden border-t border-border px-4 py-2 gap-2 bg-muted/30">
+      <div className="flex sm:hidden overflow-x-auto border-t border-border px-3 py-2 gap-1.5 bg-muted/30">
         {links.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
@@ -100,7 +100,7 @@ export function AdminHeader({
               key={item.href}
               href={item.href}
               className={cn(
-                "flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold",
+                "shrink-0 whitespace-nowrap inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold",
                 active
                   ? "bg-white text-primary shadow-xs"
                   : "text-muted-foreground"
