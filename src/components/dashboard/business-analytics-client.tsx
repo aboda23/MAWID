@@ -17,6 +17,7 @@ import type {
   BusinessAnalyticsKPIs,
   DateRangePreset,
   MonthlyReportRow,
+  WeeklyReportRow,
 } from "@/lib/analytics/calculations";
 import type { Employee, Locale, Service } from "@/types/database";
 
@@ -46,6 +47,7 @@ interface AnalyticsData {
     attendanceRate: number;
   }>;
   monthlyReport: MonthlyReportRow[];
+  weeklyReport?: WeeklyReportRow[];
   insights: Array<{ ar: string; en: string }>;
 }
 
@@ -71,6 +73,7 @@ export function BusinessAnalyticsClient({
   const [customFrom, setCustomFrom] = React.useState("");
   const [customTo, setCustomTo] = React.useState("");
   const [year, setYear] = React.useState(currentYear);
+  const [reportView, setReportView] = React.useState<"monthly" | "weekly">("weekly");
   const [serviceId, setServiceId] = React.useState("all");
   const [employeeId, setEmployeeId] = React.useState("all");
   const [status, setStatus] = React.useState("all");
@@ -131,6 +134,8 @@ export function BusinessAnalyticsClient({
     1,
     ...(data?.monthlyReport.map((m) => m.total) ?? [1])
   );
+  const weeklyRows = data?.weeklyReport ?? [];
+  const maxWeeklyTotal = Math.max(1, ...weeklyRows.map((w) => w.total));
   const maxDayCount = Math.max(1, ...(data?.peakDays.map((d) => d.count) ?? [1]));
 
   return (
@@ -319,92 +324,216 @@ export function BusinessAnalyticsClient({
             </Card>
           )}
 
-          {/* Monthly Report (Core MAWID Requirement) */}
+          {/* Weekly / Monthly Report Toggle (Real Booking Data) */}
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle className="text-base flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-primary" />
                 <span>
-                  {locale === "ar"
-                    ? `التقرير الشهري (${data.year})`
-                    : `Monthly Report (${data.year})`}
+                  {reportView === "weekly"
+                    ? locale === "ar"
+                      ? "التقرير الأسبوعي (السبت – الجمعة)"
+                      : "Weekly Report (Sat – Fri)"
+                    : locale === "ar"
+                      ? `التقرير الشهري (${data.year})`
+                      : `Monthly Report (${data.year})`}
                 </span>
               </CardTitle>
+
+              <div className="inline-flex rounded-xl bg-muted p-1 text-xs font-bold self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setReportView("weekly")}
+                  className={`rounded-lg px-3.5 py-1.5 transition-colors cursor-pointer ${
+                    reportView === "weekly"
+                      ? "bg-white text-primary shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {locale === "ar" ? "أسبوعي" : "Weekly"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReportView("monthly")}
+                  className={`rounded-lg px-3.5 py-1.5 transition-colors cursor-pointer ${
+                    reportView === "monthly"
+                      ? "bg-white text-primary shadow-xs"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {locale === "ar" ? "شهري" : "Monthly"}
+                </button>
+              </div>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Bar chart comparing months */}
-              <div className="grid grid-cols-12 gap-1.5 items-end h-40 pt-4">
-                {data.monthlyReport.map((m) => {
-                  const pct = Math.max(4, Math.round((m.total / maxMonthlyTotal) * 100));
-                  return (
-                    <div
-                      key={m.month}
-                      className="flex flex-col items-center gap-1 h-full justify-end"
-                      title={`${m.labelEn}: ${m.total} bookings (${m.attendanceRate}% attendance)`}
-                    >
-                      <span className="text-[10px] font-bold text-muted-foreground">
-                        {m.total > 0 ? m.total : ""}
-                      </span>
-                      <div
-                        className="w-full rounded-t-md bg-primary/85 hover:bg-primary transition-all"
-                        style={{ height: `${m.total > 0 ? pct : 3}%` }}
-                      />
-                      <span className="text-[10px] text-muted-foreground truncate max-w-full">
-                        {locale === "ar" ? m.labelAr.slice(0, 3) : m.labelEn}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+              {reportView === "weekly" ? (
+                <>
+                  {/* Weekly bar chart */}
+                  <div className="grid grid-cols-7 gap-2 items-end h-40 pt-4">
+                    {weeklyRows.map((w) => {
+                      const pct = Math.max(
+                        4,
+                        Math.round((w.total / maxWeeklyTotal) * 100)
+                      );
+                      return (
+                        <div
+                          key={w.date}
+                          className="flex flex-col items-center gap-1 h-full justify-end"
+                          title={`${w.labelAr} (${w.date}): ${w.total} (${w.attendanceRate}%)`}
+                        >
+                          <span className="text-[11px] font-bold text-muted-foreground">
+                            {w.total > 0 ? w.total : ""}
+                          </span>
+                          <div
+                            className="w-full max-w-12 rounded-t-md bg-teal-600/85 hover:bg-teal-600 transition-all"
+                            style={{ height: `${w.total > 0 ? pct : 3}%` }}
+                          />
+                          <span className="text-[10px] font-semibold text-foreground truncate max-w-full">
+                            {locale === "ar" ? w.labelAr : w.labelEn}
+                          </span>
+                          <span className="text-[9px] text-muted-foreground" dir="ltr">
+                            {w.date.slice(5)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead className="border-y border-border bg-muted/40 text-muted-foreground">
-                    <tr>
-                      <th className="px-3 py-2 text-start font-semibold">
-                        {locale === "ar" ? "الشهر" : "Month"}
-                      </th>
-                      <th className="px-3 py-2 text-start font-semibold">
-                        {locale === "ar" ? "الإجمالي" : "Total"}
-                      </th>
-                      <th className="px-3 py-2 text-start font-semibold">
-                        {locale === "ar" ? "مكتمل" : "Completed"}
-                      </th>
-                      <th className="px-3 py-2 text-start font-semibold">
-                        {locale === "ar" ? "ملغي" : "Cancelled"}
-                      </th>
-                      <th className="px-3 py-2 text-start font-semibold">
-                        {locale === "ar" ? "لم يحضر" : "No-show"}
-                      </th>
-                      <th className="px-3 py-2 text-start font-semibold">
-                        {locale === "ar" ? "الحضور %" : "Attendance %"}
-                      </th>
-                      <th className="px-3 py-2 text-start font-semibold">
-                        {locale === "ar" ? "إيرادات مسجلة" : "Est. Revenue"}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border bg-white">
-                    {data.monthlyReport.map((m) => (
-                      <tr key={m.month}>
-                        <td className="px-3 py-2 font-bold">
-                          {locale === "ar" ? m.labelAr : m.labelEn}
-                        </td>
-                        <td className="px-3 py-2 font-semibold">{m.total}</td>
-                        <td className="px-3 py-2 text-emerald-700">{m.completed}</td>
-                        <td className="px-3 py-2 text-red-600">{m.cancelled}</td>
-                        <td className="px-3 py-2 text-orange-600">{m.no_show}</td>
-                        <td className="px-3 py-2 font-bold text-primary">
-                          {m.attendanceRate}%
-                        </td>
-                        <td className="px-3 py-2">
-                          {m.recordedRevenue.toFixed(0)} {data.currency}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead className="border-y border-border bg-muted/40 text-muted-foreground">
+                        <tr>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "اليوم" : "Day"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "التاريخ" : "Date"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "الإجمالي" : "Total"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "مكتمل" : "Completed"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "ملغي" : "Cancelled"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "لم يحضر" : "No-show"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "الحضور %" : "Attendance %"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "إيرادات مسجلة" : "Est. Revenue"}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border bg-white">
+                        {weeklyRows.map((w) => (
+                          <tr key={w.date}>
+                            <td className="px-3 py-2 font-bold">
+                              {locale === "ar" ? w.labelAr : w.labelEn}
+                            </td>
+                            <td className="px-3 py-2 text-muted-foreground" dir="ltr">
+                              {w.date}
+                            </td>
+                            <td className="px-3 py-2 font-semibold">{w.total}</td>
+                            <td className="px-3 py-2 text-emerald-700">{w.completed}</td>
+                            <td className="px-3 py-2 text-red-600">{w.cancelled}</td>
+                            <td className="px-3 py-2 text-orange-600">{w.no_show}</td>
+                            <td className="px-3 py-2 font-bold text-primary">
+                              {w.attendanceRate}%
+                            </td>
+                            <td className="px-3 py-2">
+                              {w.recordedRevenue.toFixed(0)} {data.currency}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Bar chart comparing months */}
+                  <div className="grid grid-cols-12 gap-1.5 items-end h-40 pt-4">
+                    {data.monthlyReport.map((m) => {
+                      const pct = Math.max(
+                        4,
+                        Math.round((m.total / maxMonthlyTotal) * 100)
+                      );
+                      return (
+                        <div
+                          key={m.month}
+                          className="flex flex-col items-center gap-1 h-full justify-end"
+                          title={`${m.labelEn}: ${m.total} bookings (${m.attendanceRate}% attendance)`}
+                        >
+                          <span className="text-[10px] font-bold text-muted-foreground">
+                            {m.total > 0 ? m.total : ""}
+                          </span>
+                          <div
+                            className="w-full rounded-t-md bg-primary/85 hover:bg-primary transition-all"
+                            style={{ height: `${m.total > 0 ? pct : 3}%` }}
+                          />
+                          <span className="text-[10px] text-muted-foreground truncate max-w-full">
+                            {locale === "ar" ? m.labelAr.slice(0, 3) : m.labelEn}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead className="border-y border-border bg-muted/40 text-muted-foreground">
+                        <tr>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "الشهر" : "Month"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "الإجمالي" : "Total"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "مكتمل" : "Completed"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "ملغي" : "Cancelled"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "لم يحضر" : "No-show"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "الحضور %" : "Attendance %"}
+                          </th>
+                          <th className="px-3 py-2 text-start font-semibold">
+                            {locale === "ar" ? "إيرادات مسجلة" : "Est. Revenue"}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border bg-white">
+                        {data.monthlyReport.map((m) => (
+                          <tr key={m.month}>
+                            <td className="px-3 py-2 font-bold">
+                              {locale === "ar" ? m.labelAr : m.labelEn}
+                            </td>
+                            <td className="px-3 py-2 font-semibold">{m.total}</td>
+                            <td className="px-3 py-2 text-emerald-700">{m.completed}</td>
+                            <td className="px-3 py-2 text-red-600">{m.cancelled}</td>
+                            <td className="px-3 py-2 text-orange-600">{m.no_show}</td>
+                            <td className="px-3 py-2 font-bold text-primary">
+                              {m.attendanceRate}%
+                            </td>
+                            <td className="px-3 py-2">
+                              {m.recordedRevenue.toFixed(0)} {data.currency}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
 

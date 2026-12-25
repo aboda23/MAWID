@@ -106,6 +106,19 @@ export interface MonthlyReportRow {
   recordedRevenue: number;
 }
 
+export interface WeeklyReportRow {
+  date: string; // YYYY-MM-DD
+  dayOfWeek: number; // 0..6
+  labelAr: string;
+  labelEn: string;
+  total: number;
+  completed: number;
+  cancelled: number;
+  no_show: number;
+  attendanceRate: number;
+  recordedRevenue: number;
+}
+
 export const MONTH_LABELS = {
   ar: [
     "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
@@ -189,8 +202,9 @@ export function computeBusinessAnalytics(params: {
   services: Service[];
   employees: Employee[];
   year: number;
+  now?: Date;
 }) {
-  const { bookings, yearBookings, services, employees, year } = params;
+  const { bookings, yearBookings, services, employees, year, now = new Date() } = params;
   const kpis = computeKPIs(bookings);
 
   const svcNameMap = new Map(services.map((s) => [s.id, s.name]));
@@ -323,6 +337,40 @@ export function computeBusinessAnalytics(params: {
     };
   });
 
+  // Weekly Report (7 days: Sat -> Fri of current week, using real bookings)
+  const todayUtc = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  );
+  // Distance back to Saturday (day 6)
+  const daysSinceSaturday = (todayUtc.getUTCDay() + 1) % 7;
+  const weekStart = new Date(todayUtc);
+  weekStart.setUTCDate(weekStart.getUTCDate() - daysSinceSaturday);
+
+  const combinedUnique = Array.from(
+    new Map([...yearBookings, ...bookings].map((b) => [b.id, b])).values()
+  );
+
+  const weeklyReport: WeeklyReportRow[] = Array.from({ length: 7 }, (_, idx) => {
+    const d = new Date(weekStart);
+    d.setUTCDate(weekStart.getUTCDate() + idx);
+    const dateStr = formatDateUTC(d);
+    const dow = d.getUTCDay();
+    const dayRows = combinedUnique.filter((b) => b.appointment_date === dateStr);
+    const dKpi = computeKPIs(dayRows);
+    return {
+      date: dateStr,
+      dayOfWeek: dow,
+      labelAr: DAY_LABELS.ar[dow],
+      labelEn: DAY_LABELS.en[dow].slice(0, 3),
+      total: dKpi.total,
+      completed: dKpi.completed,
+      cancelled: dKpi.cancelled,
+      no_show: dKpi.no_show,
+      attendanceRate: dKpi.attendanceRate,
+      recordedRevenue: dKpi.completedRevenue,
+    };
+  });
+
   // Factual Top Insights (only emitted when enough data exists)
   const insights: Array<{ ar: string; en: string }> = [];
   if (uniqueFiltered.length >= 3) {
@@ -351,6 +399,7 @@ export function computeBusinessAnalytics(params: {
     servicePerformance,
     employeePerformance,
     monthlyReport,
+    weeklyReport,
     insights,
   };
 }
