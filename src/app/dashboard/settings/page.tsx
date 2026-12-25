@@ -12,9 +12,7 @@ export default async function BusinessSettingsPage() {
 
   const { data: settings } = await supabase
     .from("business_settings")
-    .select(
-      "id, business_id, timezone, currency, default_language, slot_interval_minutes, booking_lead_time_minutes, max_advance_days, buffer_minutes, cancellation_deadline_hours, reschedule_deadline_hours, allow_auto_employee_assignment"
-    )
+    .select("*")
     .eq("business_id", business.id)
     .single<BusinessSettings>();
 

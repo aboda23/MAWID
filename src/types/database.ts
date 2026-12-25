@@ -180,6 +180,8 @@ export interface BusinessSettings {
   cancellation_deadline_hours: number;
   reschedule_deadline_hours: number;
   allow_auto_employee_assignment: boolean;
+  announcement_text?: string;
+  announcement_enabled?: boolean;
   whatsapp_enabled: boolean;
   whatsapp_sender_type: "platform" | "business";
   whatsapp_connection_status: "not_connected" | "pending" | "connected" | "error";

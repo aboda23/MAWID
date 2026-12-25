@@ -34,6 +34,8 @@ export default async function DemoSettingsPage() {
             cancellation_deadline_hours: 12,
             reschedule_deadline_hours: 12,
             allow_auto_employee_assignment: true,
+            announcement_text: "",
+            announcement_enabled: false,
             whatsapp_enabled: true,
             whatsapp_sender_type: "platform",
             whatsapp_connection_status: "connected",

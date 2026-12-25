@@ -12,6 +12,7 @@ export default async function DemoEmployeesPage() {
   const initialEmployees = DEMO_EMPLOYEES.map((e) => ({
     ...e,
     service_ids: DEMO_SERVICES.map((s) => s.id),
+    working_hours: [],
   }));
 
   return (

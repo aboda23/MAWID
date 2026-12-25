@@ -28,13 +28,15 @@ const settingsUpdateSchema = z.object({
   slot_interval_minutes: z.coerce
     .number()
     .int()
-    .refine((v) => [10, 15, 20, 30, 45, 60].includes(v)),
+    .refine((v) => [10, 15, 20, 30, 45, 60, 90, 120].includes(v)),
   booking_lead_time_minutes: z.coerce.number().int().min(0).max(10080),
   max_advance_days: z.coerce.number().int().min(1).max(365),
   buffer_minutes: z.coerce.number().int().min(0).max(120).optional().default(0),
   cancellation_deadline_hours: z.coerce.number().int().min(0).max(168).optional().default(12),
   reschedule_deadline_hours: z.coerce.number().int().min(0).max(168).optional().default(12),
   allow_auto_employee_assignment: z.boolean().optional().default(true),
+  announcement_text: z.string().max(500).optional().default(""),
+  announcement_enabled: z.boolean().optional().default(false),
 });
 
 export async function GET() {
@@ -46,9 +48,7 @@ export async function GET() {
   const supabase = await createClient();
   const { data: settings } = await supabase
     .from("business_settings")
-    .select(
-      "id, business_id, timezone, currency, default_language, slot_interval_minutes, booking_lead_time_minutes, max_advance_days, buffer_minutes, cancellation_deadline_hours, reschedule_deadline_hours, allow_auto_employee_assignment"
-    )
+    .select("*")
     .eq("business_id", auth.business.id)
     .single();
 
@@ -135,11 +135,12 @@ export async function PATCH(request: Request) {
           cancellation_deadline_hours: input.cancellation_deadline_hours,
           reschedule_deadline_hours: input.reschedule_deadline_hours,
           allow_auto_employee_assignment: input.allow_auto_employee_assignment,
+          announcement_text: input.announcement_text.trim(),
+          announcement_enabled:
+            input.announcement_enabled && input.announcement_text.trim().length > 0,
         })
         .eq("business_id", auth.business.id)
-        .select(
-          "id, business_id, timezone, currency, default_language, slot_interval_minutes, booking_lead_time_minutes, max_advance_days, buffer_minutes, cancellation_deadline_hours, reschedule_deadline_hours, allow_auto_employee_assignment"
-        )
+        .select("*")
         .single(),
     ]);
 

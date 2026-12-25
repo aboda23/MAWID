@@ -13,6 +13,7 @@ import {
   ImageIcon,
   Loader2,
   MapPin,
+  Megaphone,
   MessageCircle,
   Phone,
   Sparkles,
@@ -60,6 +61,8 @@ export function PublicBookingFlow({
   workingHours,
   currency,
   allowAutoAssign,
+  announcementText = "",
+  announcementEnabled = false,
   locale,
   switchLangLabel,
   demoMode = false,
@@ -71,6 +74,8 @@ export function PublicBookingFlow({
   workingHours: WorkingHour[];
   currency: string;
   allowAutoAssign: boolean;
+  announcementText?: string;
+  announcementEnabled?: boolean;
   locale: Locale;
   switchLangLabel: string;
   demoMode?: boolean;
@@ -98,6 +103,15 @@ export function PublicBookingFlow({
   const [confirmation, setConfirmation] = React.useState<BookingConfirmation | null>(
     null
   );
+  const [demoBookings, setDemoBookings] = React.useState<
+    Array<{
+      employee_id: string;
+      appointment_date: string;
+      start_time: string;
+      end_time: string;
+      status: "confirmed";
+    }>
+  >([]);
 
   const eligibleEmployees = React.useMemo(() => {
     if (!selectedService) return [];
@@ -131,7 +145,7 @@ export function PublicBookingFlow({
           maxAdvanceDays: 14,
           workingHours,
           blockedSlots: [],
-          existingBookings: [],
+          existingBookings: demoBookings,
         });
         setAvailableDates(dates);
         setLoadingDates(false);
@@ -149,7 +163,7 @@ export function PublicBookingFlow({
         setLoadingDates(false);
       }
     },
-    [business.slug, demoMode, employees, services, workingHours]
+    [business.slug, demoBookings, demoMode, employees, services, workingHours]
   );
 
   const fetchSlots = React.useCallback(
@@ -170,7 +184,7 @@ export function PublicBookingFlow({
           maxAdvanceDays: 14,
           workingHours,
           blockedSlots: [],
-          existingBookings: [],
+          existingBookings: demoBookings,
         });
         setAvailableSlots(times.map((time) => ({ time, employeeId: empId })));
         setLoadingSlots(false);
@@ -188,7 +202,7 @@ export function PublicBookingFlow({
         setLoadingSlots(false);
       }
     },
-    [business.slug, demoMode, employees, services, workingHours]
+    [business.slug, demoBookings, demoMode, employees, services, workingHours]
   );
 
   const handleSelectService = (svc: Service) => {
@@ -227,13 +241,50 @@ export function PublicBookingFlow({
     setError(null);
 
     if (demoMode) {
+      const empId =
+        selectedEmployeeId === "auto"
+          ? employees[0]?.id || ""
+          : selectedEmployeeId;
+      const [h, m] = selectedTime.split(":").map(Number);
+      const endMins = h * 60 + m + selectedService.duration_minutes;
+      const endTime = `${String(Math.floor(endMins / 60)).padStart(2, "0")}:${String(
+        endMins % 60
+      ).padStart(2, "0")}`;
+
+      const hasConflict = demoBookings.some(
+        (b) =>
+          b.employee_id === empId &&
+          b.appointment_date === selectedDate &&
+          b.start_time === selectedTime
+      );
+      if (hasConflict) {
+        setError(
+          locale === "ar"
+            ? "عذراً، تم حجز هذا الموعد بالفعل. يرجى اختيار وقت آخر."
+            : "Sorry, this slot is already booked. Please choose another time."
+        );
+        setSubmitting(false);
+        return;
+      }
+
+      setDemoBookings((prev) => [
+        ...prev,
+        {
+          employee_id: empId,
+          appointment_date: selectedDate,
+          start_time: selectedTime,
+          end_time: endTime,
+          status: "confirmed",
+        },
+      ]);
+
       setConfirmation({
-        id: "demo-confirm",
+        id: `demo-confirm-${Date.now()}`,
         booking_reference: "MWD-DEMO99",
         management_token: "demo-token",
         appointment_date: selectedDate,
         start_time: selectedTime,
-        end_time: selectedTime,
+        end_time: endTime,
         duration_minutes: selectedService.duration_minutes,
         price_snapshot: selectedService.price,
         service_name: selectedService.name,
@@ -429,6 +480,18 @@ export function PublicBookingFlow({
 
   return (
     <div className="min-h-screen bg-background pb-14">
+      {announcementEnabled && announcementText.trim() && (
+        <div
+          role="alert"
+          className="border-b border-amber-300 bg-amber-50 px-4 py-3 text-amber-950"
+        >
+          <div className="mx-auto max-w-4xl flex items-start justify-center gap-2.5 text-sm font-semibold">
+            <Megaphone className="h-4 w-4 mt-0.5 shrink-0 text-amber-700" />
+            <p className="leading-relaxed text-center">{announcementText.trim()}</p>
+          </div>
+        </div>
+      )}
+
       {/* Cover & Business Header */}
       <div className="bg-gradient-to-br from-emerald-950 via-teal-950 to-emerald-900 text-white">
         <div className="mx-auto max-w-4xl px-4 py-3 flex items-center justify-between">

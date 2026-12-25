@@ -1,15 +1,69 @@
 "use client";
 
 import * as React from "react";
-import { Edit3, Loader2, Plus, Search, Trash2, Upload, User } from "lucide-react";
+import { Clock, Edit3, Loader2, Plus, Search, Trash2, Upload, User } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
-import type { Employee, Locale, Service } from "@/types/database";
+import type { Employee, Locale, Service, WorkingHour } from "@/types/database";
 
-type EmployeeWithServices = Employee & { service_ids: string[] };
+type ShiftDay = {
+  day_of_week: number;
+  is_closed: boolean;
+  start_time: string;
+  end_time: string;
+};
+
+type EmployeeWithServices = Employee & {
+  service_ids: string[];
+  working_hours?: WorkingHour[];
+};
+
+const DAY_ORDER = [6, 0, 1, 2, 3, 4, 5]; // Sat -> Fri
+const DAY_LABELS: Record<Locale, Record<number, string>> = {
+  ar: {
+    0: "الأحد",
+    1: "الإثنين",
+    2: "الثلاثاء",
+    3: "الأربعاء",
+    4: "الخميس",
+    5: "الجمعة",
+    6: "السبت",
+  },
+  en: {
+    0: "Sun",
+    1: "Mon",
+    2: "Tue",
+    3: "Wed",
+    4: "Thu",
+    5: "Fri",
+    6: "Sat",
+  },
+};
+
+function createDefaultShifts(): ShiftDay[] {
+  return DAY_ORDER.map((day) => ({
+    day_of_week: day,
+    is_closed: day === 5, // Friday off by default
+    start_time: "09:00",
+    end_time: "17:00",
+  }));
+}
+
+function hydrateShifts(existing?: WorkingHour[]): ShiftDay[] {
+  if (!existing || existing.length === 0) return createDefaultShifts();
+  return DAY_ORDER.map((day) => {
+    const match = existing.find((w) => w.day_of_week === day);
+    return {
+      day_of_week: day,
+      is_closed: match ? match.is_closed : day === 5,
+      start_time: match?.start_time?.slice(0, 5) || "09:00",
+      end_time: match?.end_time?.slice(0, 5) || "17:00",
+    };
+  });
+}
 
 export function EmployeesManager({
   initialEmployees,
@@ -36,6 +90,8 @@ export function EmployeesManager({
   const [avatarUrl, setAvatarUrl] = React.useState<string | null>(null);
   const [isActive, setIsActive] = React.useState(true);
   const [selectedServices, setSelectedServices] = React.useState<string[]>([]);
+  const [useCustomSchedule, setUseCustomSchedule] = React.useState(false);
+  const [shifts, setShifts] = React.useState<ShiftDay[]>(createDefaultShifts);
   const [saving, setSaving] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -49,6 +105,8 @@ export function EmployeesManager({
     setAvatarUrl(null);
     setIsActive(true);
     setSelectedServices([]);
+    setUseCustomSchedule(false);
+    setShifts(createDefaultShifts());
     setError(null);
     setModalOpen(true);
   };
@@ -62,6 +120,9 @@ export function EmployeesManager({
     setAvatarUrl(emp.avatar_url);
     setIsActive(emp.is_active);
     setSelectedServices(emp.service_ids ?? []);
+    const hasCustom = Boolean(emp.working_hours && emp.working_hours.length > 0);
+    setUseCustomSchedule(hasCustom);
+    setShifts(hydrateShifts(emp.working_hours));
     setError(null);
     setModalOpen(true);
   };
@@ -101,6 +162,14 @@ export function EmployeesManager({
         avatar_url: avatarUrl,
         is_active: isActive,
         service_ids: selectedServices,
+        working_hours: useCustomSchedule
+          ? shifts.map((s) => ({
+              day_of_week: s.day_of_week,
+              is_closed: s.is_closed,
+              start_time: s.is_closed ? null : s.start_time,
+              end_time: s.is_closed ? null : s.end_time,
+            }))
+          : null,
       };
       const url = editing
         ? `/api/dashboard/employees/${editing.id}`
@@ -261,6 +330,34 @@ export function EmployeesManager({
                   </Badge>
                 </div>
 
+                <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
+                  {emp.working_hours && emp.working_hours.length > 0 ? (
+                    (() => {
+                      const activeDays = emp.working_hours.filter((w) => !w.is_closed);
+                      if (activeDays.length === 0) {
+                        return <span>{locale === "ar" ? "إجازة كل الأيام" : "Off all days"}</span>;
+                      }
+                      const first = activeDays[0];
+                      return (
+                        <span>
+                          {activeDays.length}{" "}
+                          {locale === "ar" ? "أيام عمل" : "work days"} ·{" "}
+                          <span dir="ltr">
+                            {first.start_time?.slice(0, 5)}–{first.end_time?.slice(0, 5)}
+                          </span>
+                        </span>
+                      );
+                    })()
+                  ) : (
+                    <span>
+                      {locale === "ar"
+                        ? "حسب مواعيد عمل المنشأة"
+                        : "Follows business hours"}
+                    </span>
+                  )}
+                </div>
+
                 <div className="flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
                   <span>
                     {emp.service_ids?.length ?? 0}{" "}
@@ -376,6 +473,117 @@ export function EmployeesManager({
               </div>
             </div>
           )}
+
+          <div className="space-y-3 rounded-xl border border-border bg-muted/20 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="flex items-center gap-2 text-sm font-bold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={useCustomSchedule}
+                  onChange={(e) => setUseCustomSchedule(e.target.checked)}
+                  className="h-4 w-4 accent-emerald-700"
+                />
+                <span>
+                  {locale === "ar"
+                    ? "تخصيص أيام العمل والشيفتات لهذا الموظف"
+                    : "Custom working days & shifts"}
+                </span>
+              </label>
+              {useCustomSchedule && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const firstOpen = shifts.find((s) => !s.is_closed);
+                    if (!firstOpen) return;
+                    setShifts((prev) =>
+                      prev.map((d) =>
+                        d.is_closed
+                          ? d
+                          : {
+                              ...d,
+                              start_time: firstOpen.start_time,
+                              end_time: firstOpen.end_time,
+                            }
+                      )
+                    );
+                  }}
+                  className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+                >
+                  {locale === "ar"
+                    ? "تطبيق أول شيفت على كل الأيام النشطة"
+                    : "Copy first shift to active days"}
+                </button>
+              )}
+            </div>
+
+            {useCustomSchedule && (
+              <div className="space-y-2 pt-1 max-h-60 overflow-y-auto pe-1">
+                {shifts.map((day, idx) => (
+                  <div
+                    key={day.day_of_week}
+                    className={`flex flex-wrap items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${
+                      day.is_closed
+                        ? "border-border/60 bg-muted/40 text-muted-foreground"
+                        : "border-border bg-white"
+                    }`}
+                  >
+                    <label className="flex items-center gap-2 w-24 shrink-0 font-semibold cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={!day.is_closed}
+                        onChange={(e) => {
+                          const open = e.target.checked;
+                          setShifts((prev) =>
+                            prev.map((d, i) =>
+                              i === idx ? { ...d, is_closed: !open } : d
+                            )
+                          );
+                        }}
+                        className="h-3.5 w-3.5 accent-emerald-700"
+                      />
+                      <span>{DAY_LABELS[locale][day.day_of_week]}</span>
+                    </label>
+
+                    {day.is_closed ? (
+                      <span className="text-[11px]">
+                        {locale === "ar" ? "إجازة" : "Off"}
+                      </span>
+                    ) : (
+                      <div className="flex items-center gap-1.5" dir="ltr">
+                        <input
+                          type="time"
+                          value={day.start_time}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setShifts((prev) =>
+                              prev.map((d, i) =>
+                                i === idx ? { ...d, start_time: val } : d
+                              )
+                            );
+                          }}
+                          className="rounded-md border border-border px-2 py-1 text-xs"
+                        />
+                        <span className="text-muted-foreground">-</span>
+                        <input
+                          type="time"
+                          value={day.end_time}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setShifts((prev) =>
+                              prev.map((d, i) =>
+                                i === idx ? { ...d, end_time: val } : d
+                              )
+                            );
+                          }}
+                          className="rounded-md border border-border px-2 py-1 text-xs"
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
             <input

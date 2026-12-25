@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, Loader2, Save, Upload } from "lucide-react";
+import { CheckCircle2, Loader2, Megaphone, Save, Trash2, Upload } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
@@ -77,6 +77,12 @@ export function SettingsManager({
   const [allowAutoAssign, setAllowAutoAssign] = React.useState(
     initialSettings?.allow_auto_employee_assignment ?? true
   );
+  const [announcementText, setAnnouncementText] = React.useState(
+    initialSettings?.announcement_text ?? ""
+  );
+  const [announcementEnabled, setAnnouncementEnabled] = React.useState(
+    initialSettings?.announcement_enabled ?? false
+  );
 
   const [uploadingField, setUploadingField] = React.useState<"logo" | "cover" | null>(
     null
@@ -143,6 +149,9 @@ export function SettingsManager({
           cancellation_deadline_hours: cancelDeadlineHours,
           reschedule_deadline_hours: rescheduleDeadlineHours,
           allow_auto_employee_assignment: allowAutoAssign,
+          announcement_text: announcementText,
+          announcement_enabled:
+            announcementEnabled && announcementText.trim().length > 0,
         }),
       });
 
@@ -402,18 +411,25 @@ export function SettingsManager({
 
           <div className="space-y-1.5">
             <Label>
-              {locale === "ar" ? "فاصل المواعيد (دقيقة)" : "Slot Interval (min)"}
+              {locale === "ar"
+                ? "مدة الجلسة / تقسيم المواعيد (دقيقة)"
+                : "Session / Slot Interval (min)"}
             </Label>
             <Select
               value={slotInterval}
               onChange={(e) => setSlotInterval(Number(e.target.value))}
             >
-              {[10, 15, 20, 30, 45, 60].map((v) => (
+              {[10, 15, 20, 30, 45, 60, 90, 120].map((v) => (
                 <option key={v} value={v}>
-                  {v}
+                  {v} {locale === "ar" ? "دقيقة" : "min"}
                 </option>
               ))}
             </Select>
+            <p className="text-[11px] text-muted-foreground">
+              {locale === "ar"
+                ? `يتم تقسيم المواعيد المتاحة للعملاء كل ${slotInterval} دقيقة`
+                : `Available slots are generated every ${slotInterval} min`}
+            </p>
           </div>
 
           <div className="space-y-1.5">
@@ -506,6 +522,84 @@ export function SettingsManager({
               </span>
             </label>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card className="border-amber-200/80">
+        <CardHeader className="flex flex-row items-center justify-between gap-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Megaphone className="h-4 w-4 text-amber-600" />
+            <span>
+              {locale === "ar"
+                ? "إعلان / تنبيه للعملاء (إجازة أو عطل)"
+                : "Customer Announcement (Holiday / Outage)"}
+            </span>
+          </CardTitle>
+          {(announcementText.trim() || announcementEnabled) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-red-600 hover:bg-red-50 hover:text-red-700"
+              onClick={() => {
+                setAnnouncementText("");
+                setAnnouncementEnabled(false);
+              }}
+            >
+              <Trash2 className="h-4 w-4" />
+              <span>{locale === "ar" ? "إزالة الإعلان" : "Clear Announcement"}</span>
+            </Button>
+          )}
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
+            <input
+              type="checkbox"
+              checked={announcementEnabled}
+              onChange={(e) => setAnnouncementEnabled(e.target.checked)}
+              className="h-4 w-4 accent-amber-600"
+            />
+            <span>
+              {locale === "ar"
+                ? "إظهار التنبيه أعلى صفحة حجز العملاء"
+                : "Show announcement banner on customer booking page"}
+            </span>
+          </label>
+
+          <div className="space-y-1.5">
+            <Label>
+              {locale === "ar" ? "نص التنبيه أو الإعلان" : "Announcement Message"}
+            </Label>
+            <textarea
+              value={announcementText}
+              onChange={(e) => {
+                setAnnouncementText(e.target.value);
+                if (e.target.value.trim() && !announcementEnabled) {
+                  setAnnouncementEnabled(true);
+                }
+              }}
+              rows={3}
+              maxLength={500}
+              placeholder={
+                locale === "ar"
+                  ? "مثال: نعتذر، العيادة في إجازة رسمية يوم الجمعة أو يوجد عطل مؤقت في الخط الأرضي..."
+                  : "e.g., Notice: We are closed this Friday for a holiday..."
+              }
+              className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+
+          {announcementEnabled && announcementText.trim() && (
+            <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 flex items-start gap-2.5">
+              <Megaphone className="h-4 w-4 mt-0.5 shrink-0 text-amber-700" />
+              <div className="space-y-0.5">
+                <div className="text-[11px] font-bold text-amber-800">
+                  {locale === "ar" ? "معاينة كما يراه العميل:" : "Customer preview:"}
+                </div>
+                <p className="leading-relaxed">{announcementText.trim()}</p>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </form>

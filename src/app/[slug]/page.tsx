@@ -99,6 +99,8 @@ export default async function PublicBusinessPage({
       workingHours={(workingHours ?? []) as WorkingHour[]}
       currency={settings?.currency ?? "SAR"}
       allowAutoAssign={settings?.allow_auto_employee_assignment ?? true}
+      announcementText={settings?.announcement_text ?? ""}
+      announcementEnabled={settings?.announcement_enabled ?? false}
       locale={locale}
       switchLangLabel={t.nav.switchLang}
     />

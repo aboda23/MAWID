@@ -32,6 +32,8 @@ export default async function DemoPublicBookingPage() {
         workingHours={DEMO_WORKING_HOURS}
         currency="EGP"
         allowAutoAssign={true}
+        announcementText=""
+        announcementEnabled={false}
         locale={locale}
         switchLangLabel={t.nav.switchLang}
         demoMode={true}
